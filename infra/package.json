@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@brix-share/shared": "workspace:*",
-    "@inverternetwork/platform-cdk": "1.2.1",
+    "@inverternetwork/platform-cdk": "1.2.2",
     "aws-cdk-lib": "2.275.0",
     "constructs": "10.8.1"
   },
