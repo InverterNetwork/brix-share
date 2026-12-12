@@ -216,7 +216,13 @@ One named maintainer (PLAN decision 14). Quarterly: dependency review (lockfile 
 All eleven service alarms use `project=brix/share`, their stage environment, and warning severity through the account-local `/platform/v1/alerts/warning-topic-arn` parameter. ALARM and OK selectively propagate project/env/severity; notifications route to #infra-alerts without paging. Existing identities and governor automation stay unchanged. Missing data remains nonbreaching, so adoption creates no new dead-producer condition. Saved `alarmTopicArns` values are deprecated and ignored.
 
 The Governor posts two kinds of reply under `CreateRateHigh`. Difficulty increases edit one reply showing the latest raise relative to the default. Disabling creation posts a separate reply. These are best-effort records of actions. A late update may appear on a subsequent incident.
-If a reply is missing, check the Governor action log and live `createEnabled` and `powDifficulty` values in SSM. A `governor-follow-up-failed` entry means the local notification attempt failed. Without that entry, check the Lambda invocation duration and confirm `CREATE_RATE_TARGET` is set. The Governor silently skips publishing when fewer than three seconds remain or the target is missing. If neither applies, check the platform router for delivery failures.
+
+If a Governor reply is missing, check the following in order.
+
+1. Compare live `createEnabled` and `powDifficulty` values in SSM with the Governor action log. If a control changed but the action log is missing, check the Lambda invocation for SSM write errors. The control write can succeed before the `governor` bookkeeping write fails, stopping the invocation before logging or publishing.
+2. Check the logged actions. Only difficulty increases and automatic shutdowns trigger replies. A `governor-follow-up-failed` entry means the local notification attempt failed.
+3. Check the invocation duration and confirm `CREATE_RATE_TARGET` is set. The Governor silently skips publishing when fewer than three seconds remain or the target is missing.
+4. If the local checks do not explain the missing reply, check the platform router for delivery failures.
 
 Disabling creation can itself clear the rate alarm. After OK, check `createEnabled` and `powDifficulty`. [Re-enable creation](#circuit-breaker) only after investigating the traffic. After `GovernorErrors` clears, verify a successful run and compare its logged decisions with SSM.
 
