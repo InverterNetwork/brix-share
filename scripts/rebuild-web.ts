@@ -1,4 +1,4 @@
-/** Credential-free web rebuild using the release lockfile, without the private infra workspace. */
+/** Credential-free web rebuild using the release lockfile, without the workspaces using private packages. */
 import { spawnSync } from 'node:child_process';
 import {
   cpSync,
@@ -19,7 +19,7 @@ const output = resolve(process.argv[2] ?? 'public-web-dist');
 if (existsSync(output)) throw new Error(`Output already exists: ${output}`);
 const work = mkdtempSync(join(tmpdir(), 'brix-share-web-'));
 try {
-  // Copy source only. No existing installation, private infra package or local registry credentials.
+  // Copy source only. No existing installation, private package or local registry credentials.
   for (const name of [
     'package.json',
     'pnpm-lock.yaml',
@@ -28,7 +28,6 @@ try {
     'web',
     'shared',
     'api',
-    'sweeper',
     'scripts',
   ]) {
     cpSync(join(root, name), join(work, name), {
@@ -43,10 +42,13 @@ try {
     join(work, 'pnpm-lock.yaml'),
     publicLockfile(readFileSync(join(root, 'pnpm-lock.yaml'), 'utf8')),
   );
-  const workspace = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
-  if (!workspace.includes('  - infra\n'))
-    throw new Error('Expected explicit infra workspace entry');
-  writeFileSync(join(work, 'pnpm-workspace.yaml'), workspace.replace('  - infra\n', ''));
+  let workspace = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
+  for (const name of ['infra', 'sweeper']) {
+    const entry = `  - ${name}\n`;
+    if (!workspace.includes(entry)) throw new Error(`Expected explicit ${name} workspace entry`);
+    workspace = workspace.replace(entry, '');
+  }
+  writeFileSync(join(work, 'pnpm-workspace.yaml'), workspace);
   const env: NodeJS.ProcessEnv = {
     ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !/token|auth/i.test(key))),
     NPM_CONFIG_USERCONFIG: devNull,

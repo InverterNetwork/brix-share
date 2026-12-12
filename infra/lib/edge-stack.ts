@@ -1,3 +1,4 @@
+import { requireAlarmRouting } from '@inverternetwork/platform-cdk/alerts';
 import {
   Stack,
   type StackProps,
@@ -21,6 +22,7 @@ export class EdgeStack extends Stack {
 
   constructor(scope: Construct, id: string, props: EdgeStackProps) {
     super(scope, id, props);
+    requireAlarmRouting(this);
     if (this.region !== 'us-east-1') throw new Error('EdgeStack must be deployed to us-east-1');
 
     this.certificate = props.domain

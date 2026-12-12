@@ -1,3 +1,4 @@
+import { requireAlarmRouting } from '@inverternetwork/platform-cdk/alerts';
 import { CfnOutput, Fn, Stack, type StackProps, aws_route53 as route53 } from 'aws-cdk-lib';
 import type { Construct } from 'constructs';
 
@@ -11,6 +12,7 @@ export class ZoneStack extends Stack {
 
   constructor(scope: Construct, id: string, props: ZoneStackProps) {
     super(scope, id, props);
+    requireAlarmRouting(this);
     const zone = new route53.PublicHostedZone(this, 'Zone', { zoneName: props.zoneName });
     this.zone = zone;
     new CfnOutput(this, 'NameServers', {

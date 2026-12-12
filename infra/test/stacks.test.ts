@@ -482,6 +482,15 @@ describe.each(built.map((b) => [b.label, b] as const))('stage %s', (_name, b) =>
       for (const field of ['problem', 'customerImpact', 'affected', 'doNow', 'runbook']) {
         expect(presentation[field]).toBeTruthy();
       }
+      if (
+        ['CreateRateHigh', 'GovernorErrors'].some(
+          (name) => props.AlarmName === `BrixShare-${stage.name}-${name}`,
+        )
+      ) {
+        expect(presentation.cleared).toMatch(/createEnabled.*powDifficulty/);
+      } else {
+        expect(presentation.cleared).toBeUndefined();
+      }
       expect(presentation.product).toBeUndefined();
       const runbook = String(presentation.runbook);
       expect(runbook).toMatch(
@@ -549,6 +558,44 @@ describe.each(built.map((b) => [b.label, b] as const))('stage %s', (_name, b) =>
     mainT.hasResourceProperties('AWS::Events::Rule', {
       ScheduleExpression: 'rate(15 minutes)',
       Targets: [Match.objectLike({ Arn: { 'Fn::GetAtt': [governorId, 'Arn'] } })],
+    });
+  });
+
+  it('only the Governor can publish CreateRateHigh follow-ups through regional SNS', () => {
+    const params = mainT.toJSON().Parameters as Record<string, { Default: string }>;
+    const ref = (name: string) => ({
+      Ref: Object.keys(params).find(
+        (key) => params[key]!.Default === '/platform/v1/alerts/' + name,
+      )!,
+    });
+    const topic = ref('warning-topic-arn');
+    const functions = resourcesOf(mainT, 'AWS::Lambda::Function').filter((fn) =>
+      JSON.stringify(fn.Properties?.Environment ?? {}).includes('CREATE_RATE_TARGET'),
+    );
+    expect(functions).toHaveLength(1);
+    const fn = functions[0]!.Properties!;
+    const role = (fn.Role as { 'Fn::GetAtt': string[] })['Fn::GetAtt'][0]!;
+    expect(role).toMatch(/^Governor/);
+    const target = JSON.stringify(fn.Environment);
+    expect(target).toContain(`alarm:BrixShare-${stage.name}-CreateRateHigh`);
+    expect(target).toContain(JSON.stringify(topic));
+    const publishers = resourcesOf(mainT, 'AWS::IAM::Policy').filter((p) =>
+      JSON.stringify(p.Properties).includes('sns:Publish'),
+    );
+    expect(publishers).toHaveLength(1);
+    expect(publishers[0]!.Properties).toMatchObject({
+      Roles: [{ Ref: role }],
+      PolicyDocument: {
+        Statement: expect.arrayContaining([
+          { Action: 'sns:Publish', Effect: 'Allow', Resource: topic },
+          {
+            Action: ['kms:Decrypt', 'kms:GenerateDataKey*'],
+            Effect: 'Allow',
+            Resource: ref('kms-key-arn'),
+            Condition: { StringEquals: { 'kms:ViaService': `sns.${stage.region}.amazonaws.com` } },
+          },
+        ]),
+      },
     });
   });
 

@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { publicLockfile } from '../public-lockfile.ts';
 
-it('keeps public lock entries byte-for-byte while excluding infra package access', () => {
+it('keeps public lock entries byte-for-byte while excluding private package access', () => {
   const source = readFileSync(new URL('../../pnpm-lock.yaml', import.meta.url), 'utf8');
   const projected = publicLockfile(source);
   expect(projected).not.toContain('@inverternetwork/platform-cdk');
-  expect(projected).not.toMatch(/^  infra:/m);
+  expect(projected).not.toMatch(/^  (?:infra|sweeper):/m);
   for (const section of ['api', 'shared', 'web']) {
     const block = source.match(new RegExp(`^  ${section}:\\n(?:\\n| {4}[^\\n]*\\n)+`, 'm'))![0];
     expect(projected).toContain(block);
