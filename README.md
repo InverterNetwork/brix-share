@@ -70,7 +70,7 @@ BRIX_SHARE_VERSION=vX.Y.Z BRIX_SHARE_COMMIT="$(git rev-parse HEAD)" node scripts
 node scripts/manifest.ts public-web-dist vX.Y.Z "$(git rev-parse HEAD)" > rebuilt-manifest.json
 ```
 
-Compare the `files` hashes in `rebuilt-manifest.json` with the release's attested `manifest.json`. The output directory must not already exist. The script excludes infra and its unused private lockfile records, keeping public dependency pins unchanged. CI runs this credential-free path twice. Full workspace development, including infrastructure, requires the private package setup in CONTRIBUTING.md.
+Compare the `files` hashes in `rebuilt-manifest.json` with the release's attested `manifest.json`. The output directory must not already exist. The script excludes infra, sweeper and their unused private lockfile records, keeping public dependency pins unchanged. CI runs this credential-free path twice. Full workspace development, including infrastructure, requires the private package setup in CONTRIBUTING.md.
 
 The release's `index.html` pins the entry script and stylesheet with Subresource Integrity hashes the browser enforces. All code that handles secrets is bundled into that script. **Every page path must return byte-identical `index.html`: check the exact URL you are about to use.** Checking `/index.html` alone cannot detect a different document served on share links. The expected hash must come from GitHub, never from the site being checked.
 

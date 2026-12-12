@@ -140,3 +140,9 @@ The Playwright image pinned in `web/scripts/e2e-docker.sh` (tag and digest) alwa
 ## 2026-11-13: Structured service alarm presentation
 
 Use platform-cdk 1.2.1 presentation sections on all eleven service alarms with the uniform service name Brix Share. Include customer impact, affected users or components, first response and existing runbook anchors. Create-rate alerts describe the automatic Governor brake. Alarm identities, evaluation, routing and automation remain unchanged.
+
+## 2026-12-12: Governor updates on create-rate alerts
+
+Use platform-cdk 1.3.0 to edit one difficulty reply against the default and post a separate breaker reply. Disabling creation requires manual recovery and can clear the rate alarm itself. Recovery text on the rate and Governor error alarms directs operators to verify the controls. Only the Governor gets permission to publish to the regional warning topic, with key access restricted to SNS. Send best-effort updates after successful parameter writes so notification failures do not drive policy retries.
+
+The credential-free web rebuild excludes both sweeper and infra because they import the private package. Neither workspace supplies web build inputs.

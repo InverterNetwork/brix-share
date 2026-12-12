@@ -1,4 +1,9 @@
-import { labelAlarm, requireAlarmRouting } from '@inverternetwork/platform-cdk/alerts';
+import {
+  alertFollowUpTarget,
+  grantAlertFollowUp,
+  labelAlarm,
+  requireAlarmRouting,
+} from '@inverternetwork/platform-cdk/alerts';
 import { fileURLToPath } from 'node:url';
 import {
   CfnOutput,
@@ -584,10 +589,19 @@ export class BrixShareStack extends Stack {
     };
     const presentations: Record<
       string,
-      { problem: string; customerImpact: string; affected: string; doNow: string; runbook: string }
+      {
+        problem: string;
+        customerImpact: string;
+        affected: string;
+        doNow: string;
+        cleared?: string;
+        runbook: string;
+      }
     > = {
       CreateRateHigh: {
         problem: 'Too many secrets created',
+        cleared:
+          'Check createEnabled and powDifficulty in SSM. Difficulty falls gradually. If creation is disabled, investigate the traffic before manually re-enabling it.',
         customerImpact: 'Creating shares may take longer or be disabled by the Governor',
         affected: 'People creating shares on share.brix.money',
         doNow:
@@ -637,6 +651,8 @@ export class BrixShareStack extends Stack {
       },
       GovernorErrors: {
         problem: 'Automatic abuse brake failing',
+        cleared:
+          'Confirm a successful Governor run in the logs and compare its state with createEnabled and powDifficulty in SSM. Creation may still be disabled.',
         customerImpact: 'Abuse may slow new shares, or existing creation restrictions may persist',
         affected: 'Automatic proof-of-work and creation controls',
         doNow:
@@ -669,7 +685,7 @@ export class BrixShareStack extends Stack {
         runbook: 'https://github.com/InverterNetwork/brix-share/blob/main/docs/RUNBOOK.md#alarms',
       },
       FilesBucketSizeHigh: {
-        problem: 'Stored files exceed 10 GB',
+        problem: 'Stored files exceed 10 GiB',
         customerImpact: 'Not confirmed yet, check for file abuse or delayed cleanup',
         affected: 'Encrypted files uploaded through share.brix.money',
         doNow:
@@ -705,6 +721,11 @@ export class BrixShareStack extends Stack {
       evaluationPeriods: 3,
       datapointsToAlarm: 2,
     });
+    governor.fn.addEnvironment(
+      'CREATE_RATE_TARGET',
+      alertFollowUpTarget(createRate, { source: 'Governor' }),
+    );
+    grantAlertFollowUp(createRate, governor.fn);
     // Slow, steady abuse stays under the 5-minute governor trigger; a daily total catches it.
     alarm('CreatesDailyHigh', {
       metric: creates.with({ statistic: 'Sum', period: Duration.days(1) }),

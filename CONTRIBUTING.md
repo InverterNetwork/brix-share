@@ -58,6 +58,7 @@ Approved and in use:
 | `zod` | shared | request and payload schemas |
 | `@aws-sdk/client-dynamodb`, `@aws-sdk/lib-dynamodb` | api, sweeper, web (dev) | DynamoDB |
 | `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` | api, sweeper | files bucket, presigned URLs |
+| `@aws-sdk/client-sns` | sweeper | Governor alert replies |
 | `@aws-sdk/client-ssm` | api, sweeper | parameters (circuit breaker, difficulty, HMAC key) |
 | `preact` | web | UI |
 | `vite`, `tailwindcss`, `@tailwindcss/vite` | web | build and styles |
@@ -65,7 +66,7 @@ Approved and in use:
 | `qrcode` | web | QR code for the share link, client-side only |
 | `@playwright/test` | web | browser tests |
 | `esbuild` | web, infra | bundling |
-| `@inverternetwork/platform-cdk` | infra | central alarm labels and routing |
+| `@inverternetwork/platform-cdk` | infra, sweeper | alarm routing and Governor follow-up messages |
 | `aws-cdk-lib`, `constructs`, `aws-cdk` | infra | infrastructure as code |
 
 `actions/attest-build-provenance` is approved for signing release manifests in GitHub Actions (pinned by commit SHA). No runtime dependency.
