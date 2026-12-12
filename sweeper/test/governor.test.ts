@@ -58,19 +58,36 @@ function reply(index: number) {
   return body;
 }
 
+function expectWrites(start: number, name: string, value: string) {
+  expect(ssm.mock.calls[start]![0]).toMatchObject({
+    input: { Name: '/dev/' + name, Value: value, Overwrite: true },
+  });
+  const state = ssm.mock.calls[start + 1]![0] as { input: { Value: string } };
+  expect(state.input).toMatchObject({ Name: '/dev/governor', Overwrite: true });
+  expect(JSON.parse(state.input.Value)).toEqual({
+    alarm: 'ALARM',
+    since: 1,
+    lastChange: expect.any(Number),
+  });
+}
+
 it('edits one self-contained difficulty reply and posts a separate breaker update', async () => {
   parameters(18);
   await handler(event('ALARM'), context);
+  expectWrites(1, 'powDifficulty', '20');
   expect(ssm.mock.invocationCallOrder[2]).toBeLessThan(publish.mock.invocationCallOrder[0]!);
   expect(reply(0)).toMatchObject({ updateKey: 'difficulty', text: expect.stringContaining('4×') });
   parameters(22);
   await handler({}, context);
+  expectWrites(4, 'powDifficulty', '24');
   expect(reply(1)).toMatchObject({
     updateKey: 'difficulty',
     text: expect.stringMatching(/24 .*maximum.*18.*64×.*60 minutes/),
   });
   parameters(24);
   await handler({}, context);
+  expectWrites(7, 'createEnabled', 'false');
+  expect(ssm.mock.invocationCallOrder[8]).toBeLessThan(publish.mock.invocationCallOrder[2]!);
   expect(reply(2)).toMatchObject({
     updateKey: 'breaker',
     text: expect.stringContaining('manually re-enabling'),
