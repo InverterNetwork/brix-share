@@ -70,9 +70,9 @@ export default defineConfig({
     assetsInlineLimit: 0,
     sourcemap: false,
     // Hashed file names keep caching immutable; content-addressed output keeps builds reproducible.
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        inlineDynamicImports: true,
+        codeSplitting: false,
         entryFileNames: 'assets/[name]-[hash].js',
         chunkFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash][extname]',
