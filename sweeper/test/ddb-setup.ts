@@ -12,7 +12,7 @@ declare module 'vitest' {
 }
 
 const IMAGE =
-  'amazon/dynamodb-local@sha256:ff89bd48ff32cd8d9be5fee8873b65b8854dc408f1afe881be6eb00247bc0dab';
+  'amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86';
 
 export default async function setup(project: TestProject): Promise<() => void> {
   if (process.env.DYNAMODB_ENDPOINT) {

@@ -10,8 +10,8 @@ REPO="$(cd .. && pwd)"
 # Tag matches web's @playwright/test exactly (checked by scripts/test/lockstep.test.ts). The digest is the
 # image index digest of that tag: the Docker-Content-Digest header of a HEAD request to
 # https://mcr.microsoft.com/v2/playwright/manifests/<tag> with an OCI image index Accept header.
-PW_IMAGE="mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579"
-DDB_IMAGE="amazon/dynamodb-local@sha256:ff89bd48ff32cd8d9be5fee8873b65b8854dc408f1afe881be6eb00247bc0dab"
+PW_IMAGE="mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe"
+DDB_IMAGE="amazon/dynamodb-local@sha256:6ada631ec7aa5fc83446855eb17233e3dad184fec47477e8140c6c569cfe0c86"
 DDB_PORT="${DDB_PORT:-8011}"
 
 pnpm build >/dev/null
