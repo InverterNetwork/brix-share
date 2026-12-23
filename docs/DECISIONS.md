@@ -146,3 +146,7 @@ Use platform-cdk 1.2.1 presentation sections on all eleven service alarms with t
 Use platform-cdk 1.3.0 to edit one difficulty reply against the default and post a separate breaker reply. Disabling creation requires manual recovery and can clear the rate alarm itself. Recovery text on the rate and Governor error alarms directs operators to verify the controls. Only the Governor gets permission to publish to the regional warning topic, with key access restricted to SNS. Send best-effort updates after successful parameter writes so notification failures do not drive policy retries.
 
 The credential-free web rebuild excludes both sweeper and infra because they import the private package. Neither workspace supplies web build inputs.
+
+## 2026-12-23: Security and dependency update pass
+
+ESLint and typescript-eslint move together to releases that accept minimatch 11, because the minimatch advisories have no fix in version 10. DynamoDB Local moves to 3.3.2 in CI, the test setups and the E2E script together. TypeScript 7 stays out because typescript-eslint supports only versions below 6.1. pnpm stays on major version 11.
